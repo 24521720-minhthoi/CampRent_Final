@@ -1,0 +1,150 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: camprent-backend
+    ports:
+      - "8000:80"
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:8000
+      APP_KEY: base64:JH2CGNhqq9JpaggWRvxnB49a+nh6zzXkq6ndqbV7TBk=
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: camprent_db
+      DB_USERNAME: camprent_user
+      DB_PASSWORD: camprent_password
+      FRONTEND_URL: http://localhost:3000
+      AI_SERVICE_URL: http://ai-service:8001
+      AI_SERVICE_TIMEOUT: 30
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      # --- Mail (Gmail SMTP) ---
+      # Thay bằng Gmail thật của bạn (xem hướng dẫn trong README)
+      MAIL_MAILER: ${MAIL_MAILER:-log}
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_ENCRYPTION: tls
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-noreply@camprent.vn}
+      MAIL_FROM_NAME: "CampRent"
+      # --- Stripe (Test Keys) ---
+      # Lấy tại: https://dashboard.stripe.com/test/apikeys
+      STRIPE_KEY: ${STRIPE_KEY:-}
+      STRIPE_SECRET: ${STRIPE_SECRET:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      # --- Bank Transfer (VietQR) ---
+      BANK_ID: ${BANK_ID:-MB}
+      BANK_ACCOUNT_NUMBER: ${BANK_ACCOUNT_NUMBER:-}
+      BANK_ACCOUNT_NAME: ${BANK_ACCOUNT_NAME:-CAMPRENT}
+    volumes:
+      - ./backend:/var/www/html
+      - backend_vendor:/var/www/html/vendor
+      - backend_storage:/var/www/html/storage
+      - backend_cache:/var/www/html/bootstrap/cache
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.0
+    container_name: camprent-mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: camprent_db
+      MYSQL_USER: camprent_user
+      MYSQL_PASSWORD: camprent_password
+    command: --default-authentication-plugin=mysql_native_password
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ucamprent_user", "-pcamprent_password"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+
+  end-user:
+    image: node:20-alpine
+    container_name: camprent-end-user
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- -p 3000"
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api
+      NEXT_INTERNAL_API_URL: http://backend/api
+      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${STRIPE_KEY:-}
+    volumes:
+      - ./end-user:/app
+      - end_user_node_modules:/app/node_modules
+    depends_on:
+      - backend
+
+  shop:
+    image: node:20-alpine
+    container_name: camprent-shop
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- -p 3001"
+    ports:
+      - "3001:3001"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api
+      NEXT_INTERNAL_API_URL: http://backend/api
+    volumes:
+      - ./shop:/app
+      - shop_node_modules:/app/node_modules
+    depends_on:
+      - backend
+
+  admin:
+    image: node:20-alpine
+    container_name: camprent-admin
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- -p 3002"
+    ports:
+      - "3002:3002"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api
+      NEXT_INTERNAL_API_URL: http://backend/api
+    volumes:
+      - ./admin:/app
+      - admin_node_modules:/app/node_modules
+    depends_on:
+      - backend
+
+  ai-service:
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile
+    container_name: camprent-ai-service
+    profiles:
+      - ai
+    ports:
+      - "8001:8001"
+    environment:
+      DATABASE_URL: mysql+pymysql://camprent_user:camprent_password@db:3306/camprent_db
+      MYSQL_HOST: db
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: camprent_db
+      MYSQL_USER: camprent_user
+      MYSQL_PASSWORD: camprent_password
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
+  backend_vendor:
+  backend_storage:
+  backend_cache:
+  end_user_node_modules:
+  shop_node_modules:
+  admin_node_modules:

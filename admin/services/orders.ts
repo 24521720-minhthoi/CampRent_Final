@@ -1,0 +1,42 @@
+import axiosInstance from "@/lib/axiosInstance";
+import { Order } from "@/lib/types";
+
+export const getOrders = async (): Promise<Order[]> => {
+  const response = await axiosInstance.get(
+    `${process.env.NEXT_PUBLIC_API_URL}/orders`
+  );
+  return response.data;
+};
+
+export const getOrderById = async (id: number): Promise<Order> => {
+  const response = await axiosInstance.get(
+    `${process.env.NEXT_PUBLIC_API_URL}/orders/${id}`
+  );
+  return response.data;
+};
+
+export const getAllOrdersForAdmin = async (): Promise<Order[]> => {
+  const response = await axiosInstance.get(
+    `${process.env.NEXT_PUBLIC_API_URL}/admin/orders`
+  );
+  return response.data;
+};
+
+export const updateOrderStatus = async (
+  id: number,
+  status: string,
+  reason?: string
+): Promise<Order> => {
+  const response = await axiosInstance.put(
+    `${process.env.NEXT_PUBLIC_API_URL}/orders/${id}/status`,
+    { status, reason }
+  );
+  return response.data;
+};
+
+export const confirmBankTransfer = async (id: number): Promise<{ message: string }> => {
+  const response = await axiosInstance.post(
+    `${process.env.NEXT_PUBLIC_API_URL}/orders/${id}/confirm-bank-transfer`
+  );
+  return response.data;
+};
