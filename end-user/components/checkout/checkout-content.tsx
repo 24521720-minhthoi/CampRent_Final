@@ -34,11 +34,77 @@ import { getCurrentUser } from "@/services/auth";
 import { clearCart } from "@/services/cart";
 import { CustomerInfo, customerInfoSchema } from "@/lib/validations";
 import { useQueryClient } from "@tanstack/react-query";
-import { checkoutByCard, checkoutByCash, checkoutByBankTransfer } from "@/services/payment";
+import {
+  checkoutByCard,
+  checkoutByCash,
+  checkoutByBankTransfer,
+} from "@/services/payment";
 import { getPromotions, Promotion } from "@/services/promotions";
 
 const PROVINCES = [
-  "Hà Nội", "Hồ Chí Minh", "Đà Nẵng", "Hải Phòng", "Cần Thơ", "An Giang", "Bà Rịa - Vũng Tàu", "Bắc Giang", "Bắc Kạn", "Bạc Liêu", "Bắc Ninh", "Bến Tre", "Bình Định", "Bình Dương", "Bình Phước", "Bình Thuận", "Cà Mau", "Cao Bằng", "Đắk Lắk", "Đắk Nông", "Điện Biên", "Đồng Nai", "Đồng Tháp", "Gia Lai", "Hà Giang", "Hà Nam", "Hà Tĩnh", "Hải Dương", "Hậu Giang", "Hòa Bình", "Hưng Yên", "Khánh Hòa", "Kiên Giang", "Kon Tum", "Lai Châu", "Lâm Đồng", "Lạng Sơn", "Lào Cai", "Long An", "Nam Định", "Nghệ An", "Ninh Bình", "Ninh Thuận", "Phú Thọ", "Quảng Bình", "Quảng Nam", "Quảng Ngãi", "Quảng Ninh", "Quảng Trị", "Sóc Trăng", "Sơn La", "Tây Ninh", "Thái Bình", "Thái Nguyên", "Thanh Hóa", "Thừa Thiên Huế", "Tiền Giang", "Trà Vinh", "Tuyên Quang", "Vĩnh Long", "Vĩnh Phúc", "Yên Bái", "Phú Yên"
+  "Hà Nội",
+  "Hồ Chí Minh",
+  "Đà Nẵng",
+  "Hải Phòng",
+  "Cần Thơ",
+  "An Giang",
+  "Bà Rịa - Vũng Tàu",
+  "Bắc Giang",
+  "Bắc Kạn",
+  "Bạc Liêu",
+  "Bắc Ninh",
+  "Bến Tre",
+  "Bình Định",
+  "Bình Dương",
+  "Bình Phước",
+  "Bình Thuận",
+  "Cà Mau",
+  "Cao Bằng",
+  "Đắk Lắk",
+  "Đắk Nông",
+  "Điện Biên",
+  "Đồng Nai",
+  "Đồng Tháp",
+  "Gia Lai",
+  "Hà Giang",
+  "Hà Nam",
+  "Hà Tĩnh",
+  "Hải Dương",
+  "Hậu Giang",
+  "Hòa Bình",
+  "Hưng Yên",
+  "Khánh Hòa",
+  "Kiên Giang",
+  "Kon Tum",
+  "Lai Châu",
+  "Lâm Đồng",
+  "Lạng Sơn",
+  "Lào Cai",
+  "Long An",
+  "Nam Định",
+  "Nghệ An",
+  "Ninh Bình",
+  "Ninh Thuận",
+  "Phú Thọ",
+  "Quảng Bình",
+  "Quảng Nam",
+  "Quảng Ngãi",
+  "Quảng Ninh",
+  "Quảng Trị",
+  "Sóc Trăng",
+  "Sơn La",
+  "Tây Ninh",
+  "Thái Bình",
+  "Thái Nguyên",
+  "Thanh Hóa",
+  "Thừa Thiên Huế",
+  "Tiền Giang",
+  "Trà Vinh",
+  "Tuyên Quang",
+  "Vĩnh Long",
+  "Vĩnh Phúc",
+  "Yên Bái",
+  "Phú Yên",
 ];
 
 export function CheckoutContent() {
@@ -50,19 +116,23 @@ export function CheckoutContent() {
     staleTime: Infinity,
   });
   const [isProcessing, setIsProcessing] = useState(false);
-  const [appliedPromotion, setAppliedPromotion] = useState("none");
+  const [appliedPromotion, setAppliedPromotion] = useState("");
   const [promotions, setPromotions] = useState<Promotion[]>([]);
-  const { data: items } = useGetCart(appliedPromotion === "none" ? "" : appliedPromotion);
+  const { data: items } = useGetCart(
+    appliedPromotion === "none" ? "" : appliedPromotion,
+  );
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
     setIsMounted(true);
-    getPromotions().then((data) => {
-      const vouchers = data.filter((p) => p.code);
-      // Sort by value descending
-      vouchers.sort((a, b) => b.value - a.value);
-      setPromotions(vouchers);
-    }).catch(() => {});
+    getPromotions()
+      .then((data) => {
+        const vouchers = data.filter((p) => p.code);
+        // Sort by value descending
+        vouchers.sort((a, b) => b.value - a.value);
+        setPromotions(vouchers);
+      })
+      .catch(() => {});
   }, []);
 
   const {
@@ -112,7 +182,7 @@ export function CheckoutContent() {
         });
         toast.success(
           response.message ||
-            "Đặt thuê thành công! Vui lòng chuẩn bị tiền mặt khi nhận hàng."
+            "Đặt thuê thành công! Vui lòng chuẩn bị tiền mặt khi nhận hàng.",
         );
         if (response.order_id) {
           router.push(`/orders/${response.order_id}`);
@@ -125,7 +195,9 @@ export function CheckoutContent() {
           promotionCode: appliedPromotion,
         });
         clearCart();
-        router.push(`/checkout/bank-transfer/${response.order_id}?bank_id=${encodeURIComponent(response.bank_info.bank_id)}&account=${encodeURIComponent(response.bank_info.account_number)}&name=${encodeURIComponent(response.bank_info.account_name)}&content=${encodeURIComponent(response.bank_info.transfer_content)}&amount=${response.bank_info.amount}`);
+        router.push(
+          `/checkout/bank-transfer/${response.order_id}?bank_id=${encodeURIComponent(response.bank_info.bank_id)}&account=${encodeURIComponent(response.bank_info.account_number)}&name=${encodeURIComponent(response.bank_info.account_name)}&content=${encodeURIComponent(response.bank_info.transfer_content)}&amount=${response.bank_info.amount}`,
+        );
         return;
       }
 
@@ -133,15 +205,24 @@ export function CheckoutContent() {
     } catch (error: any) {
       const data = error?.response?.data;
       const validationErrors: Record<string, string[]> = data?.errors ?? {};
-      const serverMessage: string = data?.message ?? error.message ?? "Có lỗi xảy ra";
+      const serverMessage: string =
+        data?.message ?? error.message ?? "Có lỗi xảy ra";
 
       const cartError = validationErrors?.cart?.[0] ?? "";
-      const promotionError = validationErrors?.promotion_code?.[0] ?? validationErrors?.promotionCode?.[0] ?? "";
+      const promotionError =
+        validationErrors?.promotion_code?.[0] ??
+        validationErrors?.promotionCode?.[0] ??
+        "";
       const inventoryError = validationErrors?.inventory?.[0] ?? "";
 
-      if (cartError.toLowerCase().includes("empty") || cartError.toLowerCase().includes("trống")) {
+      if (
+        cartError.toLowerCase().includes("empty") ||
+        cartError.toLowerCase().includes("trống")
+      ) {
         await queryClient.invalidateQueries({ queryKey: ["cart"] });
-        toast.error("Giỏ hàng của bạn trống. Vui lòng thêm sản phẩm trước khi thanh toán.");
+        toast.error(
+          "Giỏ hàng của bạn trống. Vui lòng thêm sản phẩm trước khi thanh toán.",
+        );
         router.push("/products");
       } else if (promotionError) {
         toast.error("Mã giảm giá không hợp lệ: " + promotionError);
@@ -378,9 +459,11 @@ export function CheckoutContent() {
               <CardTitle>Mã giảm giá</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
-              <Label htmlFor="voucherSelect">Chọn Voucher (Đề xuất Voucher tốt nhất phía trên)</Label>
+              <Label htmlFor="voucherSelect">
+                Chọn Voucher (Đề xuất Voucher tốt nhất phía trên)
+              </Label>
               <Select
-                value={appliedPromotion}
+                value={appliedPromotion || "none"}
                 onValueChange={(val) => {
                   setAppliedPromotion(val === "none" ? "" : val);
                 }}
@@ -392,7 +475,13 @@ export function CheckoutContent() {
                   <SelectItem value="none">Không dùng mã</SelectItem>
                   {promotions.map((p) => (
                     <SelectItem key={p.code!} value={p.code!}>
-                      {p.code} - Giảm {p.type === 'percent' ? `${p.value}%` : `${Number(p.value).toLocaleString()}đ`} {Number(p.min_order_value) > 0 ? `(Đơn tối thiểu ${Number(p.min_order_value).toLocaleString()}đ)` : ''}
+                      {p.code} - Giảm{" "}
+                      {p.type === "percent"
+                        ? `${p.value}%`
+                        : `${Number(p.value).toLocaleString()}đ`}{" "}
+                      {Number(p.min_order_value) > 0
+                        ? `(Đơn tối thiểu ${Number(p.min_order_value).toLocaleString()}đ)`
+                        : ""}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -456,7 +545,7 @@ export function CheckoutContent() {
             items={items}
             totalAmount={items.reduce(
               (total, item) => total + Number(item.total_price),
-              0
+              0,
             )}
             summary={(items as any).summary}
             paymentMethod={paymentMethod as PaymentMethod}

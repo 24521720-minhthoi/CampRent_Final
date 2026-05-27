@@ -10,7 +10,8 @@ export const checkoutByCard = async ({
 }): Promise<CheckoutByCardResponse> => {
   const response = await axiosInstance.post("/checkout/card", {
     address,
-    promotion_code: promotionCode || undefined,
+    promotion_code:
+      promotionCode && promotionCode !== "none" ? promotionCode : undefined,
   });
   return response.data;
 };
@@ -24,7 +25,8 @@ export const checkoutByCash = async ({
 }): Promise<{ message: string; order_id: string }> => {
   const response = await axiosInstance.post("/checkout/cash", {
     address,
-    promotion_code: promotionCode || undefined,
+    promotion_code:
+      promotionCode && promotionCode !== "none" ? promotionCode : undefined,
   });
   return response.data;
 };
@@ -49,7 +51,8 @@ export const checkoutByBankTransfer = async ({
 }> => {
   const response = await axiosInstance.post("/checkout/bank-transfer", {
     address,
-    promotion_code: promotionCode || undefined,
+    promotion_code:
+      promotionCode && promotionCode !== "none" ? promotionCode : undefined,
   });
   return response.data;
 };

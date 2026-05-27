@@ -43,7 +43,7 @@ Write-Host ""
 
 # ── 1. Kiểm tra Docker services ─────────────────────────────
 Write-Host ">> Kiem tra Docker containers..." -ForegroundColor Yellow
-$containers = @("camprent-backend", "camprent-mysql", "camprent-enduser", "camprent-shop", "camprent-admin")
+$containers = @("camprent-backend", "camprent-mysql", "camprent-end-user", "camprent-shop", "camprent-admin")
 $allUp = $true
 foreach ($c in $containers) {
     $state = docker inspect --format '{{.State.Status}}' $c 2>$null

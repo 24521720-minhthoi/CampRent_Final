@@ -218,7 +218,7 @@ class PaymentController extends Controller
         $type = $request->input('transferType'); // "in" for receiving
 
         if ($type !== 'in' || !$content || !$amount) {
-            return response()->json(['status' => 'ignored']);
+            return response()->json(['success' => true]);
         }
 
         // Extract order ID from content. Format: "CAMPRENT {order_id}"
@@ -226,23 +226,23 @@ class PaymentController extends Controller
         preg_match('/CAMPRENT\s+(\d+)/i', $content, $matches);
         
         if (empty($matches[1])) {
-            return response()->json(['status' => 'no_order_id_found']);
+            return response()->json(['success' => true]);
         }
 
         $orderId = (int)$matches[1];
         $order = Order::with('payment')->find($orderId);
 
         if (!$order || !$order->payment || $order->payment->payment_method !== 'bank_transfer') {
-            return response()->json(['status' => 'order_not_found_or_invalid']);
+            return response()->json(['success' => true]);
         }
 
         if ($order->payment->status === 'completed') {
-            return response()->json(['status' => 'already_completed']);
+            return response()->json(['success' => true]);
         }
 
         // Optional: Check if the amount transferred is correct
         if ((float)$amount < (float)$order->total_amount) {
-            return response()->json(['status' => 'insufficient_amount']);
+            return response()->json(['success' => true]);
         }
 
         DB::transaction(function () use ($order) {
@@ -259,6 +259,6 @@ class PaymentController extends Controller
             CartItem::whereHas('cart', fn ($q) => $q->where('user_id', $order->user_id))->delete();
         });
 
-        return response()->json(['status' => 'success']);
+        return response()->json(['success' => true]);
     }
 }
